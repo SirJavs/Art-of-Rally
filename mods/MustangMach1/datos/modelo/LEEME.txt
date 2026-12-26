@@ -1,0 +1,5 @@
+mustang.obj    carrocería, faros, luces de freno y ruedas del coche
+suciedad.png   máscara de suciedad: cuanto más claro, más se ensucia esa zona
+
+Si falta mustang.obj, el coche usa la carrocería de "the zetto".
+Autor y licencia del modelo: CREDITOS.txt, en la carpeta de arriba.

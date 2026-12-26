@@ -1,0 +1,33 @@
+<Project>
+  <Import Project="Sdk.props" Sdk="Microsoft.NET.Sdk" />
+  <!-- Compilar: dotnet build -c Release -p:JuegoDir="C:\ruta\a\artofrally" -->
+  <PropertyGroup>
+    <JuegoDir Condition="'$(JuegoDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\artofrally</JuegoDir>
+    <Managed>$(JuegoDir)/artofrally_Data/Managed</Managed>
+    <TargetFramework>net472</TargetFramework>
+    <LangVersion>7.3</LangVersion>
+    <AssemblyName>MustangMach1</AssemblyName>
+    <Version>0.2.0</Version>
+    <DebugType>none</DebugType>
+    <Deterministic>true</Deterministic>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+    <!-- Se compila contra las bibliotecas del propio juego, sin descargar nada. -->
+    <DisableImplicitFrameworkReferences>true</DisableImplicitFrameworkReferences>
+    <AutomaticallyUseReferenceAssemblyPackages>false</AutomaticallyUseReferenceAssemblyPackages>
+    <NoStdLib>true</NoStdLib>
+    <NoCompilerStandardLib>true</NoCompilerStandardLib>
+    <GenerateTargetFrameworkAttribute>false</GenerateTargetFrameworkAttribute>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="src/**/*.cs" />
+    <Reference Include="$(Managed)/mscorlib.dll;$(Managed)/netstandard.dll;$(Managed)/System.dll;$(Managed)/System.Core.dll" Private="false" />
+    <Reference Include="$(Managed)/Assembly-CSharp.dll;$(Managed)/Assembly-CSharp-firstpass.dll" Private="false" />
+    <Reference Include="$(Managed)/UnityEngine.dll;$(Managed)/UnityEngine.CoreModule.dll;$(Managed)/UnityEngine.ImageConversionModule.dll;$(Managed)/UnityEngine.AudioModule.dll" Private="false" />
+    <Reference Include="$(JuegoDir)/BepInEx/core/BepInEx.dll;$(JuegoDir)/BepInEx/core/0Harmony.dll" Private="false" />
+    <None Include="datos/**/*" CopyToOutputDirectory="PreserveNewest" Link="%(RecursiveDir)%(Filename)%(Extension)" />
+  </ItemGroup>
+  <Import Project="Sdk.targets" Sdk="Microsoft.NET.Sdk" />
+  <!-- Va después de Sdk.targets para sustituir la búsqueda del SDK de .NET Framework. -->
+  <Target Name="GetReferenceAssemblyPaths" />
+</Project>

@@ -1,0 +1,14 @@
+DECORACIONES
+
+1.png a 7.png son las siete decoraciones del coche, en el mismo orden que en el garaje.
+Edítalas o cámbialas por otras de 2048 x 2048. Se aplican al reiniciar el juego.
+
+De arriba abajo, cada imagen contiene:
+- lateral izquierdo (el morro queda a la izquierda)
+- lateral derecho (el morro queda a la derecha)
+- techo, capó y maletero vistos desde arriba (el morro queda a la derecha)
+- frente y zaga, uno al lado del otro
+
+La columna de la derecha son colores lisos para las demás piezas. De arriba abajo:
+capó, franja lateral, filete de la franja, cristales, cromados, neumáticos, llantas,
+negro, emblema, letras, escapes, matrícula, bajos, pilotos laterales, rejilla y bujes.

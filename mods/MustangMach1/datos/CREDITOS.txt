@@ -1,0 +1,12 @@
+MODELO 3D
+
+"Ford Mustang Mach 1 (free model)", de Aidan6604
+https://sketchfab.com/Aidan6604
+https://sketchfab.com/3d-models/ford-mustang-mach-1-free-model-f16c3daf03e84b49b4075d51767226dd
+
+Licencia: Creative Commons Atribución 4.0 (CC BY 4.0)
+http://creativecommons.org/licenses/by/4.0/
+
+Cambios respecto al original: escalado y recolocado para art of rally, malla aligerada,
+interior eliminado, cristales opacos, neumáticos rehechos, un hueco del bajo de la puerta
+tapado y texturas nuevas. El autor del modelo no respalda este mod.
