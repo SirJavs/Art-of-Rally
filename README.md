@@ -1,0 +1,77 @@
+# Mods para art of rally
+
+Colección de mods para [art of rally](https://artofrally.com/), hechos como plugins de BepInEx.
+
+## Mods
+
+| Mod | Versión | Estado | Qué hace |
+| --- | --- | --- | --- |
+| [Mustang Mach 1](#mustang-mach-1) | 0.2.0 | En pruebas | Añade un Ford Mustang Mach 1 de 1969 al Grupo 2 |
+
+## Requisitos
+
+- art of rally para Windows (Steam). El juego usa Unity 2019.4.38 (Mono).
+- [BepInEx 5.4](https://github.com/BepInEx/BepInEx/releases) x64. Entorno de referencia: 5.4.23.6.
+
+## Instalación
+
+1. Cierra el juego.
+2. Si no tienes BepInEx, descomprímelo en la carpeta del juego, junto a `artofrally.exe`, y abre el juego una vez para que cree sus carpetas.
+3. Copia la carpeta del mod en `BepInEx/plugins/`.
+4. Abre el juego. En `BepInEx/LogOutput.log` debe aparecer una línea `Loading [nombre del mod]`.
+
+Para quitar un mod, cierra el juego y borra su carpeta de `BepInEx/plugins/`.
+
+## Mustang Mach 1
+
+Añade un coche nuevo al final del Grupo 2, desbloqueado desde el principio. No sustituye a ninguno.
+
+| | |
+| --- | --- |
+| Nombre en el juego | `mustang mach 1` |
+| Motor | V8 atmosférico, 335 CV (428 Cobra Jet) |
+| Transmisión | Trasera, 4 marchas (2.32 / 1.69 / 1.29 / 1.00) |
+| Carácter | Más peso, par y velocidad punta que el resto del grupo; cuesta más frenarlo y girarlo |
+
+La potencia de la ficha es la del coche real. La potencia y el peso de `fisica.txt` están en la escala interna del juego, que no usa valores reales: en ella, un Grupo 2 normal pesa 700 y tiene 350 de potencia, y el Mustang 1050 y 600.
+
+### Carrocería y decoraciones
+
+El coche lleva su propia carrocería, ruedas, faros y luces de freno, y se ensucia como los demás. Trae siete decoraciones: rojo, blanco, azul, amarillo, verde, negro y una de rally con el dorsal 69. El sonido es el del V8 del juego en un tono más grave.
+
+El humo y las zonas de choque se basan en los de "the zetto" (Grupo 3), adaptados al tamaño del Mustang.
+
+### Personalización
+
+| Qué | Dónde | Cuándo se aplica |
+| --- | --- | --- |
+| Física | `MustangMach1/fisica.txt` | Al cargar el siguiente tramo |
+| Decoraciones | `MustangMach1/decoraciones/1.png` a `7.png` | Al reiniciar el juego |
+| Altura de la carrocería | `BepInEx/config/es.sirjavs.artofrally.mustangmach1.cfg` | Al reiniciar el juego |
+
+### Clasificaciones y partidas guardadas
+
+- Los tiempos hechos con este coche no se suben a las clasificaciones online ni se guardan como récord local. En los eventos diarios y semanales, por tanto, no puntúan.
+- Kilómetros, eventos y podios se guardan en la configuración del mod, no en Steam.
+- En la partida se guarda un coche del juego en su lugar. Si quitas el mod a mitad de temporada, sigues con "the esky v1".
+
+### Créditos
+
+Modelo 3D: [Ford Mustang Mach 1 (free model)](https://sketchfab.com/3d-models/ford-mustang-mach-1-free-model-f16c3daf03e84b49b4075d51767226dd), de [Aidan6604](https://sketchfab.com/Aidan6604), con licencia [CC BY 4.0](http://creativecommons.org/licenses/by/4.0/). Está modificado: los cambios se detallan en `CREDITOS.txt`. Si redistribuyes el mod, conserva ese archivo.
+
+### Historial
+
+- **0.2.0**: carrocería y ruedas propias, siete decoraciones, suciedad, faros y luces de freno. Física retocada para las nuevas ruedas.
+- **0.1.0**: primera versión, con la carrocería prestada de "the zetto".
+
+## Compilación
+
+Hace falta el SDK de .NET 8 y tener instalados el juego y BepInEx. Desde la carpeta del mod:
+
+```
+dotnet build -c Release -p:JuegoDir="C:\Program Files (x86)\Steam\steamapps\common\artofrally"
+```
+
+El resultado queda en `bin/Release/`. Copia su contenido en `BepInEx/plugins/MustangMach1/`.
+
+Los mods se compilan contra las DLL de tu propia instalación (`artofrally_Data/Managed` y `BepInEx/core`). Esas DLL no se incluyen en el repositorio porque pertenecen al juego.

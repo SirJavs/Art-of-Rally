@@ -1,0 +1,8 @@
+# Compilación
+bin/
+obj/
+.vs/
+*.user
+
+# DLL del juego y de BepInEx: no se redistribuyen
+lib/
