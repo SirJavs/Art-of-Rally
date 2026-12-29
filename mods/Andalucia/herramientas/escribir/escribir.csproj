@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Uso: ver ../LEEME.md. Compila contra las DLL del juego. -->
+  <PropertyGroup>
+    <JuegoDir Condition="'$(JuegoDir)' == ''">C:\Program Files (x86)\Steam\steamapps\common\artofrally</JuegoDir>
+    <Managed>$(JuegoDir)/artofrally_Data/Managed</Managed>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net8.0</TargetFramework>
+    <EnableUnsafeBinaryFormatterSerialization>true</EnableUnsafeBinaryFormatterSerialization>
+    <NoWarn>SYSLIB0011;SYSLIB0050;MSB3277</NoWarn>
+  </PropertyGroup>
+  <ItemGroup>
+    <Reference Include="$(Managed)/Assembly-CSharp.dll" />
+    <Reference Include="$(Managed)/UnityEngine.CoreModule.dll" />
+  </ItemGroup>
+</Project>

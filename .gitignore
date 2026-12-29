@@ -6,3 +6,7 @@ obj/
 
 # DLL del juego y de BepInEx: no se redistribuyen
 lib/
+
+# Archivos intermedios de las herramientas
+trabajo/
+__pycache__/

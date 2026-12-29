@@ -7,6 +7,7 @@ Colección de mods para [art of rally](https://artofrally.com/), hechos como plu
 | Mod | Versión | Estado | Qué hace |
 | --- | --- | --- | --- |
 | [Mustang Mach 1](#mustang-mach-1) | 0.2.0 | En pruebas | Añade un Ford Mustang Mach 1 de 1969 al Grupo 2 |
+| [Andalucía](#andalucía) | 0.1.0 | Sin probar en el juego | Añade un tramo de tierra ambientado en Andalucía |
 
 ## Requisitos
 
@@ -64,6 +65,37 @@ Modelo 3D: [Ford Mustang Mach 1 (free model)](https://sketchfab.com/3d-models/fo
 - **0.2.0**: carrocería y ruedas propias, siete decoraciones, suciedad, faros y luces de freno. Física retocada para las nuevas ruedas.
 - **0.1.0**: primera versión, con la carrocería prestada de "the zetto".
 
+## Andalucía
+
+Añade un país nuevo, `españa`, con un tramo de tierra de 5,5 km: `andalucía`. Va de un punto a otro y se corre en los dos sentidos. No sustituye a ninguno.
+
+**Es una primera versión sin decorado**: carretera, terreno, puente y arroyo. Sirve para comprobar que el tramo carga y se puede terminar. Los olivos, el pueblo y los cortijos llegarán después.
+
+| Sección | Longitud | Carácter |
+| --- | --- | --- |
+| Olivar | 1.610 m | Rápida, con rasantes suaves |
+| Horquillas | 830 m | Subida con curvas muy cerradas |
+| Pueblo | 520 m | Estrecha, con ángulos rectos |
+| Cresta | 970 m | La más rápida, con cambios de rasante |
+| Bajada al arroyo | 680 m | Frenadas cuesta abajo |
+| Cortijo | 900 m | Puente y final rápido |
+
+### Cómo jugarlo
+
+En contrarreloj o en rally personalizado, elige el país `españa`, el último de la lista. Climas: mañana, tarde, atardecer, lluvia, noche y niebla.
+
+- Los tiempos no se suben a las clasificaciones online.
+- No aparece en el modo carrera ni en conducción libre.
+- Es independiente del mod multijugador: de momento no se puede elegir en sus carreras.
+
+### Cómo funciona
+
+El juego conserva un cargador de tramos propios que ya no usa. El mod le da la ficha del tramo y el juego lo monta por su cuenta. Los archivos del tramo están en `datos/tramo` y se regeneran con lo que hay en `herramientas`.
+
+### Historial
+
+- **0.1.0**: primera versión, sin decorado.
+
 ## Compilación
 
 Hace falta el SDK de .NET 8 y tener instalados el juego y BepInEx. Desde la carpeta del mod:
@@ -72,6 +104,6 @@ Hace falta el SDK de .NET 8 y tener instalados el juego y BepInEx. Desde la carp
 dotnet build -c Release -p:JuegoDir="C:\Program Files (x86)\Steam\steamapps\common\artofrally"
 ```
 
-El resultado queda en `bin/Release/`. Copia su contenido en `BepInEx/plugins/MustangMach1/`.
+El resultado queda en `bin/Release/`. Copia su contenido en `BepInEx/plugins/`, en una carpeta con el nombre del mod.
 
 Los mods se compilan contra las DLL de tu propia instalación (`artofrally_Data/Managed` y `BepInEx/core`). Esas DLL no se incluyen en el repositorio porque pertenecen al juego.
