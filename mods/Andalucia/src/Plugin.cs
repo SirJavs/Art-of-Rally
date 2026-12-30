@@ -12,7 +12,7 @@ namespace Andalucia
     {
         public const string Guid = "es.sirjavs.artofrally.andalucia";
         public const string Nombre = "Andalucia";
-        public const string Version = "0.1.0";
+        public const string Version = "0.2.0";
 
         /// <summary>Número de la escena del menú principal.</summary>
         private const int Menu = 3;

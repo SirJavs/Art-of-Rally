@@ -7,7 +7,7 @@ Colección de mods para [art of rally](https://artofrally.com/), hechos como plu
 | Mod | Versión | Estado | Qué hace |
 | --- | --- | --- | --- |
 | [Mustang Mach 1](#mustang-mach-1) | 0.2.0 | En pruebas | Añade un Ford Mustang Mach 1 de 1969 al Grupo 2 |
-| [Andalucía](#andalucía) | 0.1.0 | Sin probar en el juego | Añade un tramo de tierra ambientado en Andalucía |
+| [Andalucía](#andalucía) | 0.2.0 | En pruebas | Añade un tramo de tierra ambientado en Andalucía |
 
 ## Requisitos
 
@@ -69,7 +69,7 @@ Modelo 3D: [Ford Mustang Mach 1 (free model)](https://sketchfab.com/3d-models/fo
 
 Añade un país nuevo, `españa`, con un tramo de tierra de 5,5 km: `andalucía`. Va de un punto a otro y se corre en los dos sentidos. No sustituye a ninguno.
 
-**Es una primera versión sin decorado**: carretera, terreno, puente y arroyo. Sirve para comprobar que el tramo carga y se puede terminar. Los olivos, el pueblo y los cortijos llegarán después.
+El recorrido pasa por olivares, un pueblo blanco con su iglesia, una cresta con pinos, un puente y varios cortijos. Como en los demás tramos, si te alejas de la carretera el juego te devuelve a ella con penalización.
 
 | Sección | Longitud | Carácter |
 | --- | --- | --- |
@@ -84,7 +84,7 @@ Añade un país nuevo, `españa`, con un tramo de tierra de 5,5 km: `andalucía`
 
 En contrarreloj o en rally personalizado, elige el país `españa`, el último de la lista. Climas: mañana, tarde, atardecer, lluvia, noche y niebla.
 
-- Los tiempos no se suben a las clasificaciones online.
+- Los tiempos no se suben a las clasificaciones online, así que la tabla del menú sale vacía.
 - No aparece en el modo carrera ni en conducción libre.
 - Es independiente del mod multijugador: de momento no se puede elegir en sus carreras.
 
@@ -94,6 +94,7 @@ El juego conserva un cargador de tramos propios que ya no usa. El mod le da la f
 
 ### Historial
 
+- **0.2.0**: decorado y suelo con textura. El juego vuelve a recolocar el coche al salirse, el menú ya no falla sin el DLC de Australia y funciona la presentación de la salida.
 - **0.1.0**: primera versión, sin decorado.
 
 ## Compilación

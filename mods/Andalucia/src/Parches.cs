@@ -8,7 +8,7 @@ namespace Andalucia
 {
     internal static class Parches
     {
-        private static readonly Type[] Todos = { typeof(NombreEnMenus), typeof(NombreDelPais), typeof(PosicionSinAustralia) };
+        private static readonly Type[] Todos = { typeof(NombreEnMenus), typeof(NombreDelPais), typeof(ZonaElegida) };
 
         public static void Aplicar(Harmony harmony)
         {
@@ -52,15 +52,43 @@ namespace Andalucia
 
         /// <summary>
         /// Los menús usan como zona la posición en la lista. Sin el DLC de Australia la lista tiene un país
-        /// menos y nuestra zona cae en su hueco, que está vacío.
+        /// menos y nuestra zona cae en su hueco, que está vacío. Se cambian las llamadas de los menús y no
+        /// RallyData.SetArea: es tan corta que el motor la incrusta en ellos y un parche ahí no se ejecuta.
         /// </summary>
-        [HarmonyPatch(typeof(RallyData), "SetArea")]
-        private static class PosicionSinAustralia
+        [HarmonyPatch]
+        private static class ZonaElegida
         {
-            private static void Prefix(ref int __0)
+            private static IEnumerable<MethodBase> TargetMethods()
             {
-                if (__0 == (int)AreaManager.Areas.AUSTRALIA && !AreaManager.AreaDictionary.ContainsKey(AreaManager.Areas.AUSTRALIA))
-                    __0 = (int)AreaManager.Areas.CUSTOM;
+                yield return Buscar(typeof(TimeChaserModeSetup), "Init");
+                yield return Buscar(typeof(CustomButtonEvents_TimeChaser), "Refresh");
+                yield return Buscar(typeof(CustomButtonEvents_TimeChaser), "DoLeftSelectedEvent");
+                yield return Buscar(typeof(CustomButtonEvents_TimeChaser), "DoRightSelectedEvent");
+                yield return Buscar(typeof(CustomButtonEvents), "Save");
+            }
+
+            private static IEnumerable<CodeInstruction> Transpiler(IEnumerable<CodeInstruction> codigo, MethodBase original)
+            {
+                MethodBase deserie = Buscar(typeof(RallyData), "SetArea");
+                MethodInfo nuestra = AccessTools.Method(typeof(ZonaElegida), nameof(Fijar));
+                int cambios = 0;
+                var salida = new List<CodeInstruction>(codigo);
+                foreach (CodeInstruction i in salida)
+                {
+                    if (!deserie.Equals(i.operand)) continue;
+                    i.opcode = OpCodes.Call;
+                    i.operand = nuestra;
+                    cambios++;
+                }
+                if (cambios == 0) throw new InvalidOperationException("no hay zona que cambiar en " + original.DeclaringType + "." + original.Name);
+                return salida;
+            }
+
+            private static void Fijar(RallyData rally, int posicion)
+            {
+                var zona = (AreaManager.Areas)posicion;
+                if (zona == AreaManager.Areas.AUSTRALIA && !AreaManager.AreaDictionary.ContainsKey(zona)) zona = AreaManager.Areas.CUSTOM;
+                rally.CurrentArea = zona;
             }
         }
 

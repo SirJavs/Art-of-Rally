@@ -15,7 +15,7 @@ off=np.array([hw,4,0,-4,-hw]); C=P[:,None,:]+n[:,None,:]*off[None,:,None]; Y=np.
 road=np.stack([C[...,0],Y,C[...,1]],-1).reshape(-1,3); rt=grid(len(P),5); ruv=np.stack([np.tile((hw-off)/ANCHO,(len(P),1)),np.repeat(s[:,None]*.2,5,1)],-1).reshape(-1,2)
 # terreno
 X,Yg=np.meshgrid(gx,gy); ter=np.c_[X.ravel(),H.ravel(),Yg.ravel()]; ny,nx=H.shape
-i,j=np.meshgrid(np.arange(ny-1),np.arange(nx-1),indexing='ij'); a=(i*nx+j).ravel(); tt=np.stack([np.c_[a,a+nx,a+nx+1],np.c_[a,a+nx+1,a+1]],1).reshape(-1,3); tuv=np.c_[X.ravel(),Yg.ravel()]/20
+i,j=np.meshgrid(np.arange(ny-1),np.arange(nx-1),indexing='ij'); a=(i*nx+j).ravel(); tt=np.stack([np.c_[a,a+nx,a+nx+1],np.c_[a,a+nx+1,a+1]],1).reshape(-1,3); tuv=np.c_[(X.ravel()-gx[0])/(gx[-1]-gx[0]),(Yg.ravel()-gy[0])/(gy[-1]-gy[0])]
 def ground(q):
     fx=(q[:,0]-gx[0])/st;fy=(q[:,1]-gy[0])/st;b=np.clip(fx.astype(int),0,nx-2);e=np.clip(fy.astype(int),0,ny-2);u=fx-b;v=fy-e
     A,B,Cc,D=H[e,b],H[e,b+1],H[e+1,b],H[e+1,b+1]; return np.where(v>=u,A+(D-Cc)*u+(Cc-A)*v,A+(B-A)*u+(D-B)*v)
@@ -47,7 +47,12 @@ at=lambda d:(np.interp(d,s,P[:,0]),np.interp(d,s,z),np.interp(d,s,P[:,1])); hd=l
 ds=np.linspace(0,s[-1],int(s[-1]/12.5)+1); wp=[at(d) for d in ds]; wp=[wp[0]]+wp   # el juego y el mod ignoran el primero
 def tf(d,up,back=False):
     yaw=np.pi/2-hd(d)+(np.pi if back else 0); x,y,q=at(d); return [x,y+up,q,0,np.sin(yaw/2),0,np.cos(yaw/2)]
-cfg=dict(wp=np.round(wp,3).tolist(),start=tf(sA,.3),end=tf(sB+12,.3,True),gs=tf(sA+12,0),ge=tf(sB,0),km=round((sB-sA-12)/1000,3),lo=ter.min(0).tolist(),hi=(ter.max(0)+[0,30,0]).tolist()); json.dump(cfg,open('stage.json','w'))
+def cam(d,lado,alto,giro,baja):
+    p=np.array([np.interp(d,s,P[:,0]),np.interp(d,s,P[:,1])]); a=hd(d); p=p+lado*np.array([-np.sin(a),np.cos(a)]); y=max(np.interp(d,s,z),ground(p[None])[0])+alto
+    yaw=np.pi/2-(a+np.radians(giro)); q=np.radians(baja); cy_,sy,cp,sp=np.cos(yaw/2),np.sin(yaw/2),np.cos(q/2),np.sin(q/2); return [p[0],y,p[1],cy_*sp,sy*cp,-sy*sp,cy_*cp]
+at_=lambda i,f:float(R['b'][i]+f*(R['b'][i+1]-R['b'][i]))
+cams=[['InitialCinematicCamera']+cam(at_(2,.10),-34,24,30,9),['DollyCamera1']+cam(at_(0,.30),16,11,-10,5),['DollyCamera2']+cam(at_(1,.45),-30,22,100,8),['DollyCamera3']+cam(at_(1,.93),45,26,55,6),['DollyCamera4']+cam(at_(3,.45),18,12,-12,5),['DollyCamera5']+cam(at_(4,.86),-34,18,18,7)]
+cfg=dict(cams=cams,wp=np.round(wp,3).tolist(),start=tf(sA,.3),end=tf(sB+12,.3,True),gs=tf(sA+12,0),ge=tf(sB,0),km=round((sB-sA-12)/1000,3),lo=ter.min(0).tolist(),hi=(ter.max(0)+[0,60,0]).tolist()); json.dump(cfg,open('stage.json','w'))
 # --- comprobaciones
 bad=0;mx=0
 inside=np.ones(len(P),bool); inside[br]=False

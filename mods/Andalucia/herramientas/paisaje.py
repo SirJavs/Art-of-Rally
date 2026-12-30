@@ -1,4 +1,4 @@
-"""Terreno, arroyo y posiciones del decorado (el decorado aún no se usa en el juego). Guarda terr.npz y scene.json."""
+"""Terreno, arroyo y posiciones del decorado. Guarda terr.npz y scene.json."""
 import numpy as np, json
 from scipy.spatial import cKDTree
 from scipy.ndimage import gaussian_filter
@@ -28,6 +28,7 @@ def hgt(p):
 def rdist(p): return T.query(np.atleast_2d(p))
 Rv=cKDTree(riv)
 # --- casas
+TIPOS=[(8.5,8.5,4),(9.5,9,4.5),(10.5,9.5,7),(11.5,10,7.5),(8.5,10,7),(10,8.5,4.2)]  # frente, fondo, altura
 houses=[]
 def house(cx,cy,rot,w,l,h): houses.append([cx,cy,rot,w,l,h])
 v0,v1=np.searchsorted(s,b[2]+25),np.searchsorted(s,b[3]-10); hp=[]
@@ -36,12 +37,12 @@ def ok(c,r,m):
     return all(np.hypot(c[0]-q[0],c[1]-q[1])>r+q[2] for q in hp)
 for side in(1,-1):
     for k in range(v0,v1,2):
-        n=np.array([-np.sin(hd[k]),np.cos(hd[k])])*side; w,l,h=rng.uniform(8,11),rng.uniform(8,12),rng.choice([4,4.5,7,7.5])
+        n=np.array([-np.sin(hd[k]),np.cos(hd[k])])*side; l,w,h=TIPOS[rng.integers(len(TIPOS))]
         c_=P[k]+n*(W+2.2+w/2); r=max(w,l)/2*.98
         if ok(c_,r,W+1.6+w/2): house(*c_,hd[k],l,w,h); hp.append((*c_,r))
 mid=P[(v0+v1)//2]
 for _ in range(900):
-    c_=mid+rng.normal(0,1,2)*[85,38]; w,l,h=rng.uniform(8,11),rng.uniform(8,12),rng.choice([4,4.5,7])
+    c_=mid+rng.normal(0,1,2)*[85,38]; l,w,h=TIPOS[rng.integers(len(TIPOS))]
     if len(houses)<105 and ok(c_,6.6,15.5): house(*c_,rng.choice([0,np.pi/2])+rng.normal(0,.12),l,w,h); hp.append((*c_,6.6))
 nv=len(houses)
 k=(v0+v1)//2; 
@@ -78,7 +79,7 @@ cy=np.array(cy); cy=cy[(rdist(cy)[0]>8)&(HP.query(cy)[0]>11)]
 pack=lambda q:[[round(float(a),1),round(float(b_),1),round(float(c_),1)] for (a,b_),c_ in zip(q,hgt(q))]
 json.dump(dict(gx=[x0,st,len(gx)],gy=[y0,st,len(gy)],H=np.round(H,2).ravel().tolist(),road=np.round(np.c_[P,z],2).tolist(),G=np.round(np.clip(1-(rd-14)/22,0,1),2).ravel().tolist(),W=W,houses=[[*map(float,h),float(hgt(h[:2])[0])] for h in houses],nv=nv,church=[float(church[0]),float(church[1]),float(hgt(church[:2])[0])],
  ol=pack(ol),pin=pack(pin),roc=pack(roc),bus=pack(bus),cy=pack(cy),riv=np.round(riv,1).tolist(),wz=float(wz),ip=int(ip),b=[int(np.searchsorted(s,v)) for v in b]),open('scene.json','w'))
-np.savez('terr.npz',H=H,gx=gx,gy=gy,ol=ol,pin=pin,riv=riv,houses=np.array(houses),church=church,ip=ip,roc=roc,wz=wz)
+np.savez('terr.npz',cy=cy,bus=bus,nv=nv,rd=rd,dn=dn,H=H,gx=gx,gy=gy,ol=ol,pin=pin,riv=riv,houses=np.array(houses),church=church,ip=ip,roc=roc,wz=wz)
 print('casas',len(houses),'pueblo',nv,'olivos',len(ol),'pinos',len(pin),'rocas',len(roc),'matas',len(bus),'cipreses',len(cy),'altura',H.min(),H.max(),'pendiente terreno p99',np.percentile(np.hypot(*np.gradient(H,st)),99))
 
 

@@ -28,12 +28,15 @@ namespace Andalucia
             string carpeta = Path.Combine(carpetaMod, "tramo");
             byte[] datos = File.ReadAllBytes(Path.Combine(carpeta, "data.fun"));
             byte[] mallas = File.ReadAllBytes(Path.Combine(carpeta, "MeshBlob.fun"));
+            // El juego las lee al cargar el tramo; si faltaran, se quedaría a medias.
+            foreach (string imagen in new[] { "suelo.png", "paleta.png" })
+                if (!File.Exists(Path.Combine(carpeta, imagen))) throw new FileNotFoundException("falta una imagen del tramo", imagen);
             return new SerializationHelper.ModMetadata
             {
                 _stageName = Nombre,
                 _shortDescription = "Olivares, horquillas, un pueblo blanco y un arroyo.",
                 _author = "SirJavs",
-                _version = 1,
+                _version = 2,
                 _path = carpeta,
                 _isValidMod = true,
                 _trackLength = Kilometros,
