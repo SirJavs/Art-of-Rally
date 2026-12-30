@@ -7,7 +7,7 @@ Colección de mods para [art of rally](https://artofrally.com/), hechos como plu
 | Mod | Versión | Estado | Qué hace |
 | --- | --- | --- | --- |
 | [Mustang Mach 1](#mustang-mach-1) | 0.2.0 | En pruebas | Añade un Ford Mustang Mach 1 de 1969 al Grupo 2 |
-| [Andalucía](#andalucía) | 0.2.0 | En pruebas | Añade un tramo de tierra ambientado en Andalucía |
+| [Andalucía](#andalucía) | 0.3.0 | En pruebas | Añade dos tramos ambientados en Andalucía: uno de tierra y la subida real a Hazas Llanas |
 
 ## Requisitos
 
@@ -67,9 +67,18 @@ Modelo 3D: [Ford Mustang Mach 1 (free model)](https://sketchfab.com/3d-models/fo
 
 ## Andalucía
 
-Añade un país nuevo, `españa`, con un tramo de tierra de 5,5 km: `andalucía`. Va de un punto a otro y se corre en los dos sentidos. No sustituye a ninguno.
+Añade un país nuevo, `españa`, con dos tramos. Van de un punto a otro y se corren en los dos sentidos. No sustituyen a ninguno.
 
-El recorrido pasa por olivares, un pueblo blanco con su iglesia, una cresta con pinos, un puente y varios cortijos. Como en los demás tramos, si te alejas de la carretera el juego te devuelve a ella con penalización.
+| Tramo | Firme | Longitud | Carácter |
+| --- | --- | --- | --- |
+| `andalucía` | Tierra | 5,5 km | Inventado: olivares, pueblo blanco y cortijos |
+| `hazas llanas` | Asfalto | 8,0 km | Carretera real de Güéjar Sierra hacia Sierra Nevada, con 709 m de desnivel |
+
+Como en los demás tramos, si te alejas de la carretera el juego te devuelve a ella con penalización.
+
+### andalucía
+
+El recorrido pasa por olivares, un pueblo blanco con su iglesia, una cresta con pinos, un puente y varios cortijos.
 
 | Sección | Longitud | Carácter |
 | --- | --- | --- |
@@ -80,7 +89,19 @@ El recorrido pasa por olivares, un pueblo blanco con su iglesia, una cresta con 
 | Bajada al arroyo | 680 m | Frenadas cuesta abajo |
 | Cortijo | 900 m | Puente y final rápido |
 
-### Cómo jugarlo
+### hazas llanas
+
+Sale junto al puente del Genil y termina en el alto, a 1.677 m. Sube al 9 % de media, con rampas cortas de hasta el 19 %. Cambia con la altura: chopos en el río, encinas, pinar y, arriba, piedra y nieve. La nieve es decorado: la calzada está siempre limpia.
+
+Qué es real y qué no:
+
+- **Real**: el recorrido y las alturas de la carretera, sacados de OpenStreetMap con BRouter. La separación media con el mapa es de 0,6 m.
+- **Retocado**: las horquillas más cerradas están algo abiertas (5 m como mucho) para poder tomarlas, y las rampas, suavizadas.
+- **Inventado**: el relieve de la ladera, los últimos 250 m antes del puente, las casas, los árboles y las protecciones.
+
+Trazado: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). El recorrido de partida está en `herramientas/hazas-llanas.gpx`. Si redistribuyes el tramo, conserva esta mención.
+
+### Cómo jugarlos
 
 En contrarreloj o en rally personalizado, elige el país `españa`, el último de la lista. Climas: mañana, tarde, atardecer, lluvia, noche y niebla.
 
@@ -90,10 +111,11 @@ En contrarreloj o en rally personalizado, elige el país `españa`, el último d
 
 ### Cómo funciona
 
-El juego conserva un cargador de tramos propios que ya no usa. El mod le da la ficha del tramo y el juego lo monta por su cuenta. Los archivos del tramo están en `datos/tramo` y se regeneran con lo que hay en `herramientas`.
+El juego conserva un cargador de tramos propios que ya no usa. El mod le da la ficha de cada tramo y el juego lo monta por su cuenta. Los archivos están en `datos/tramo` (andalucía) y `datos/hazas-llanas`, y se regeneran con lo que hay en `herramientas`.
 
 ### Historial
 
+- **0.3.0**: tramo nuevo, `hazas llanas`. El mod admite varios tramos y los distingue al reanudar un rally guardado.
 - **0.2.0**: decorado y suelo con textura. El juego vuelve a recolocar el coche al salirse, el menú ya no falla sin el DLC de Australia y funciona la presentación de la salida.
 - **0.1.0**: primera versión, sin decorado.
 

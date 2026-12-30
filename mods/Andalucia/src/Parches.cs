@@ -8,7 +8,7 @@ namespace Andalucia
 {
     internal static class Parches
     {
-        private static readonly Type[] Todos = { typeof(NombreEnMenus), typeof(NombreDelPais), typeof(ZonaElegida) };
+        private static readonly Type[] Todos = { typeof(NombreEnMenus), typeof(NombreDelPais), typeof(ZonaElegida), typeof(TramoGuardado), typeof(FirmeGuardado) };
 
         public static void Aplicar(Harmony harmony)
         {
@@ -90,6 +90,47 @@ namespace Andalucia
                 if (zona == AreaManager.Areas.AUSTRALIA && !AreaManager.AreaDictionary.ContainsKey(zona)) zona = AreaManager.Areas.CUSTOM;
                 rally.CurrentArea = zona;
             }
+        }
+
+        /// <summary>
+        /// Al reanudar un rally guardado, el juego repasa sus tramos y los busca por número de escena. Todos los
+        /// tramos propios usan la misma, así que siempre encontraría el primero; aquí se buscan por su nombre.
+        /// </summary>
+        [HarmonyPatch(typeof(Stage), "ResetStageInfo")]
+        private static class TramoGuardado
+        {
+            private static bool Prefix(Stage __instance)
+            {
+                Stage actual = PorNombre(__instance);
+                if (actual == null) return true;
+                string antes = __instance.LeaderboardStagePrefixString, ahora = actual.LeaderboardStagePrefixString;
+                // La huella cambia si una versión nueva del mod retoca el tramo.
+                if (!string.IsNullOrEmpty(antes) && antes != ahora && __instance.LeaderboardString != null)
+                    __instance.LeaderboardString = __instance.LeaderboardString.Replace(antes, ahora);
+                __instance.LeaderboardStagePrefixString = ahora;
+                __instance.Distance = actual.Distance;
+                return false;
+            }
+        }
+
+        [HarmonyPatch(typeof(Location), "ResetRoadSurface")]
+        private static class FirmeGuardado
+        {
+            private static bool Prefix(Location __instance)
+            {
+                Stage actual = PorNombre(__instance);
+                if (actual == null) return true;
+                __instance.RoadSurfacePrimary = actual.RoadSurfacePrimary;
+                __instance.RoadSurfaceSecondary = actual.RoadSurfaceSecondary;
+                return false;
+            }
+        }
+
+        private static Stage PorNombre(Location guardado)
+        {
+            Area zona;
+            if (guardado.Area != AreaManager.Areas.CUSTOM || !AreaManager.AreaDictionary.TryGetValue(AreaManager.Areas.CUSTOM, out zona)) return null;
+            return zona.stageList.Find(t => t.Name == guardado.Name);
         }
 
         private static MethodBase Buscar(Type tipo, string nombre)

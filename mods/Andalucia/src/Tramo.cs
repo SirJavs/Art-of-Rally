@@ -8,24 +8,64 @@ using UnityEngine;
 namespace Andalucia
 {
     /// <summary>
-    /// Ficha del tramo y su registro en el juego. El juego conserva su cargador de tramos propios
+    /// Fichas de los tramos y su registro en el juego. El juego conserva su cargador de tramos propios
     /// (CustomWorldSerializer) y la escena vacía donde los monta, pero ya no busca tramos en el disco:
     /// basta con darle la ficha para que lo añada a la zona CUSTOM y lo cargue él mismo.
     /// </summary>
     internal static class Tramo
     {
         internal const string Pais = "españa";
-        private const string Nombre = "andalucía";
-        private const float Kilometros = 5.5f;
 
         /// <summary>Solo tramo, en los dos sentidos. Con valores menores saldría también en conducción libre.</summary>
         private const int SoloTramo = 2;
 
-        private static SerializationHelper.ModMetadata ficha;
-
-        internal static SerializationHelper.ModMetadata Leer(string carpetaMod)
+        /// <summary>Los tramos del mod, en el orden en que salen en los menús.</summary>
+        private static readonly Datos[] Todos =
         {
-            string carpeta = Path.Combine(carpetaMod, "tramo");
+            new Datos
+            {
+                Carpeta = "tramo", Tarjeta = "tarjeta.jpg", Nombre = "andalucía", Kilometros = 5.5f,
+                Firme = SerializationHelper.CustomStageData.ROAD_SURFACE.DIRT,
+                Descripcion = "Olivares, horquillas, un pueblo blanco y un arroyo."
+            },
+            new Datos
+            {
+                Carpeta = "hazas-llanas", Tarjeta = "hazas-llanas.jpg", Nombre = "hazas llanas", Kilometros = 8.0f,
+                Firme = SerializationHelper.CustomStageData.ROAD_SURFACE.TARMAC_DRY,
+                Descripcion = "De Güéjar Sierra a la nieve. Trazado: © OpenStreetMap contributors."
+            }
+        };
+
+        private static readonly List<SerializationHelper.ModMetadata> fichas = new List<SerializationHelper.ModMetadata>();
+
+        private sealed class Datos
+        {
+            internal string Carpeta, Tarjeta, Nombre, Descripcion;
+            internal float Kilometros;
+            internal SerializationHelper.CustomStageData.ROAD_SURFACE Firme;
+        }
+
+        /// <summary>Lee las fichas de todos los tramos. Si uno falla, los demás siguen.</summary>
+        internal static List<SerializationHelper.ModMetadata> Leer(string carpetaMod)
+        {
+            var leidas = new List<SerializationHelper.ModMetadata>();
+            foreach (Datos datos in Todos)
+            {
+                try
+                {
+                    leidas.Add(Leer(carpetaMod, datos));
+                }
+                catch (Exception ex)
+                {
+                    Plugin.Registro.LogError("No se ha podido leer el tramo «" + datos.Nombre + "». " + ex);
+                }
+            }
+            return leidas;
+        }
+
+        private static SerializationHelper.ModMetadata Leer(string carpetaMod, Datos tramo)
+        {
+            string carpeta = Path.Combine(carpetaMod, tramo.Carpeta);
             byte[] datos = File.ReadAllBytes(Path.Combine(carpeta, "data.fun"));
             byte[] mallas = File.ReadAllBytes(Path.Combine(carpeta, "MeshBlob.fun"));
             // El juego las lee al cargar el tramo; si faltaran, se quedaría a medias.
@@ -33,18 +73,18 @@ namespace Andalucia
                 if (!File.Exists(Path.Combine(carpeta, imagen))) throw new FileNotFoundException("falta una imagen del tramo", imagen);
             return new SerializationHelper.ModMetadata
             {
-                _stageName = Nombre,
-                _shortDescription = "Olivares, horquillas, un pueblo blanco y un arroyo.",
+                _stageName = tramo.Nombre,
+                _shortDescription = tramo.Descripcion,
                 _author = "SirJavs",
                 _version = 2,
                 _path = carpeta,
                 _isValidMod = true,
-                _trackLength = Kilometros,
-                _roadSurfacePrimary = (int)SerializationHelper.CustomStageData.ROAD_SURFACE.DIRT,
+                _trackLength = tramo.Kilometros,
+                _roadSurfacePrimary = (int)tramo.Firme,
                 _roadSurfaceSecondary = -1,
                 _mapType = SoloTramo,
                 _hash = Huella(datos, mallas),
-                _polaroidSprite = Tarjeta(Path.Combine(carpetaMod, "tarjeta.jpg")),
+                _polaroidSprite = Tarjeta(Path.Combine(carpetaMod, tramo.Tarjeta)),
                 // El juego no sube los tiempos de los tramos que no usan clasificaciones.
                 _isUsingLeaderboards = false,
                 _isUsingCollectables = false
@@ -52,20 +92,21 @@ namespace Andalucia
         }
 
         /// <summary>Hay que llamarlo antes de que el juego cree sus zonas: es entonces cuando lee las fichas.</summary>
-        internal static void Registrar(SerializationHelper.ModMetadata nueva)
+        internal static void Registrar(List<SerializationHelper.ModMetadata> nuevas)
         {
-            ficha = nueva;
-            var fichas = new List<SerializationHelper.ModMetadata>(CustomWorldSerializer._availableMods);
-            fichas.Add(ficha);
-            CustomWorldSerializer._availableMods = fichas.ToArray();
+            fichas.AddRange(nuevas);
+            var todas = new List<SerializationHelper.ModMetadata>(CustomWorldSerializer._availableMods);
+            todas.AddRange(nuevas);
+            CustomWorldSerializer._availableMods = todas.ToArray();
         }
 
-        /// <summary>Retira el tramo con el juego ya arrancado.</summary>
+        /// <summary>Retira los tramos con el juego ya arrancado.</summary>
         internal static void Quitar()
         {
-            var fichas = new List<SerializationHelper.ModMetadata>(CustomWorldSerializer._availableMods);
-            fichas.Remove(ficha);
-            CustomWorldSerializer._availableMods = fichas.ToArray();
+            var todas = new List<SerializationHelper.ModMetadata>(CustomWorldSerializer._availableMods);
+            todas.RemoveAll(fichas.Contains);
+            fichas.Clear();
+            CustomWorldSerializer._availableMods = todas.ToArray();
             AreaManager.InitCustomArea();
         }
 
@@ -94,7 +135,7 @@ namespace Andalucia
                 imagen.hideFlags = HideFlags.HideAndDontSave;
                 return imagen;
             }
-            catch (IOException ex)
+            catch (Exception ex)
             {
                 Plugin.Registro.LogWarning("Tarjeta sin imagen: " + ex.Message);
                 return null;

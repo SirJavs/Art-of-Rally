@@ -12,7 +12,7 @@ namespace Andalucia
     {
         public const string Guid = "es.sirjavs.artofrally.andalucia";
         public const string Nombre = "Andalucia";
-        public const string Version = "0.2.0";
+        public const string Version = "0.3.0";
 
         /// <summary>Número de la escena del menú principal.</summary>
         private const int Menu = 3;
@@ -22,15 +22,9 @@ namespace Andalucia
         private void Awake()
         {
             Registro = Logger;
-            try
-            {
-                Tramo.Registrar(Tramo.Leer(Path.GetDirectoryName(Info.Location)));
-            }
-            catch (Exception ex)
-            {
-                Registro.LogError("No se ha podido leer el tramo; el juego sigue sin cambios. " + ex);
-                return;
-            }
+            var fichas = Tramo.Leer(Path.GetDirectoryName(Info.Location));
+            if (fichas.Count == 0) return;   // Leer ya ha dejado el motivo en el registro
+            Tramo.Registrar(fichas);
             // Los parches esperan al menú: tocar antes AreaManager obligaría al juego a cargar los idiomas
             // sin haber arrancado del todo.
             SceneManager.sceneLoaded += AlCargarEscena;
@@ -47,7 +41,7 @@ namespace Andalucia
             }
             catch (Exception ex)
             {
-                // Mejor sin tramo que con los menús a medias.
+                // Mejor sin tramos que con los menús a medias.
                 harmony.UnpatchSelf();
                 Tramo.Quitar();
                 Registro.LogError("No se ha podido activar el mod; el juego sigue sin cambios. " + ex);
