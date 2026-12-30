@@ -8,5 +8,5 @@ obj/
 lib/
 
 # Archivos intermedios de las herramientas
-trabajo/
+trabajo*/
 __pycache__/

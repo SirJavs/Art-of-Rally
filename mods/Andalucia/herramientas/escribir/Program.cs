@@ -20,12 +20,15 @@ static class P {
 
   static void Main(string[] a){
     var src=a[0]; var dst=a[1]; Directory.CreateDirectory(dst); var j=JsonDocument.Parse(File.ReadAllText(src+"/stage.json")).RootElement; float[] A(JsonElement e)=>e.EnumerateArray().Select(x=>x.GetSingle()).ToArray();
-    using var br=new BinaryReader(File.OpenRead(src+"/meshes.bin")); var mallas=Enumerable.Range(1,4).Select(i=>Mesh(br,i)).ToList();
+    using var br=new BinaryReader(File.OpenRead(src+"/meshes.bin")); 
+    // Orden de las mallas: carretera, terreno, añadidos (puente, quitamiedos...) y agua.
+    var extras=j.TryGetProperty("extras",out var ex)?ex.EnumerateArray().Select(A).ToArray():new[]{new[]{.78f,.68f,.52f}}; int nb=3+extras.Length; var firme=j.TryGetProperty("firme",out var fi)?A(fi):new float[]{(int)SD.ROAD_SURFACE.GRAVEL,(int)SD.PHYSICS_SURFACE.DIRT};
+    var mallas=Enumerable.Range(1,nb).Select(i=>Mesh(br,i)).ToList();
     var d=New<SD>();
-    var road=New<SH.RoadObject.RoadObjectSerializable>(); road._mesh=Ref(1); road._meshTransform=Id(); road._roadSurface=(int)SD.ROAD_SURFACE.GRAVEL; road._physicsMaterial=(int)SD.PHYSICS_SURFACE.DIRT; d._roads=new[]{road};
+    var road=New<SH.RoadObject.RoadObjectSerializable>(); road._mesh=Ref(1); road._meshTransform=Id(); road._roadSurface=(int)firme[0]; road._physicsMaterial=(int)firme[1]; d._roads=new[]{road};
     var suelo=Ter(2,1,1,1,(int)SD.PHYSICS_SURFACE_Terrain.GRASS); suelo._terrainSurface=(int)SD.TerrainTextureType.CUSTOM; suelo._materialData=Pintura("suelo",false); suelo._materialData._color=null;   // con color, el juego descarta la textura
-    d._terrainMeshes=new[]{suelo,Ter(3,.78f,.68f,.52f,(int)SD.PHYSICS_SURFACE_Terrain.GRAVEL)};
-    var w=New<SH.GameMeshSerializable>(); w._mesh=Ref(4); w._meshTransform=Id(); d._water=w; d.waterType=(int)SD.TerrainTextureType.SARDINIA;
+    d._terrainMeshes=extras.Select((c,i)=>Ter(3+i,c[0],c[1],c[2],(int)SD.PHYSICS_SURFACE_Terrain.GRAVEL)).Prepend(suelo).ToArray();
+    var w=New<SH.GameMeshSerializable>(); w._mesh=Ref(nb); w._meshTransform=Id(); d._water=w; d.waterType=(int)SD.TerrainTextureType.SARDINIA;
     // En los tramos propios el juego multiplica su distancia límite (la normal es con 1) por este valor.
     d._waypointSystem=New<SH.WaypointSystem>(); d._waypointSystem._waypoints=j.GetProperty("wp").EnumerateArray().Select(e=>{var p=A(e);var x=New<SH.WaypointSystem.Waypoint>();x.position=V(p[0],p[1],p[2]);x.range=1;return x;}).ToArray();
     d._carStartTransform=T(A(j.GetProperty("start"))); d._carEndTransform=T(A(j.GetProperty("end"))); d._timingGateStart=T(A(j.GetProperty("gs"))); d._timingGateEnd=T(A(j.GetProperty("ge")));
@@ -35,8 +38,8 @@ static class P {
     d._dollyCams=j.GetProperty("cams").EnumerateArray().Select(e=>{ var x=New<SH.LDolly>(); var v=e.EnumerateArray().Skip(1).Select(q=>q.GetSingle()).ToArray(); var t=T(v); x.dollyName=e[0].GetString(); x.position=t.position; x.rotation=t.rotation; x.scale=t.scale; return x; }).ToArray();
     // Decorado: cada pieza comparte malla, pintura y distancia, porque el juego agrupa por ellas al dibujar.
     using var bd=new BinaryReader(File.OpenRead(src+"/decorado.bin")); int np=bd.ReadInt32(),no=bd.ReadInt32(); var info=JsonDocument.Parse(File.ReadAllText(src+"/decorado.json")).RootElement.GetProperty("piezas"); var fija=Pintura("paleta",false); var recorta=Pintura("paleta",true);
-    var piezas=new Pieza[np]; for(int i=0;i<np;i++){ var m=Mesh(bd,5+i); mallas.Add(m); var l=New<SH.GameLODInfo>(); l.minRenderDist=0; l.maxRenderDist=info[i].GetProperty("lejos").GetSingle(); l.blendRenderDist=3; var ch=info[i].GetProperty("choque");
-      piezas[i]=new Pieza{malla=Ref(5+i),lejos=l,pintura=info[i].GetProperty("recorta").GetBoolean()?recorta:fija,choque=ch.ValueKind==JsonValueKind.Null?null:A(ch),radio=m.vertices.Max(v=>MathF.Sqrt(v.x*v.x+v.z*v.z)),alto=m.vertices.Max(v=>MathF.Abs(v.y))}; }
+    var piezas=new Pieza[np]; for(int i=0;i<np;i++){ var m=Mesh(bd,nb+1+i); mallas.Add(m); var l=New<SH.GameLODInfo>(); l.minRenderDist=0; l.maxRenderDist=info[i].GetProperty("lejos").GetSingle(); l.blendRenderDist=3; var ch=info[i].GetProperty("choque");
+      piezas[i]=new Pieza{malla=Ref(nb+1+i),lejos=l,pintura=info[i].GetProperty("recorta").GetBoolean()?recorta:fija,choque=ch.ValueKind==JsonValueKind.Null?null:A(ch),radio=m.vertices.Max(v=>MathF.Sqrt(v.x*v.x+v.z*v.z)),alto=m.vertices.Max(v=>MathF.Abs(v.y))}; }
     var uno=V(1,1,1); d._vegetationObjects=new SH.GameFullObjectSerializable[no]; int choques=0;
     for(int i=0;i<no;i++){ var f=new float[7]; for(int k=0;k<7;k++) f[k]=bd.ReadSingle(); var p=piezas[(int)f[0]]; float g=f[4]/2,e=f[5]; var t=T(new[]{f[1],f[2],f[3],0,MathF.Sin(g),0,MathF.Cos(g)}); t.scale=V(e,e,e);
       var o=New<SH.GameFullObjectSerializable>(); var gm=New<SH.GameMeshSerializable>(); gm._mesh=p.malla; gm._meshTransform=t; gm._materialData=p.pintura; o.mesh=gm; o.lodInfo=p.lejos; o.boundCenter=V(f[1],f[2],f[3]); o.boundSize=V(2*p.radio*e,2*p.alto*e,2*p.radio*e);
