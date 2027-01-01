@@ -21,6 +21,8 @@ Colección de mods para [art of rally](https://artofrally.com/), hechos como plu
 3. Copia la carpeta del mod en `BepInEx/plugins/`.
 4. Abre el juego. En `BepInEx/LogOutput.log` debe aparecer una línea `Loading [nombre del mod]`.
 
+Los tramos de Andalucía tienen además un [instalador](#instalador) que hace todo esto y los actualiza.
+
 Para quitar un mod, cierra el juego y borra su carpeta de `BepInEx/plugins/`.
 
 ## Mustang Mach 1
@@ -116,6 +118,14 @@ Fuentes, que hay que citar si redistribuyes el tramo:
 
 - Relieve (MDT05) y foto aérea (PNOA): Instituto Geográfico Nacional, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) scne.es. Datos modificados.
 - Carretera, lagos, edificios y usos del suelo: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/).
+
+### Instalador
+
+Descarga `Instalador-Tramos-de-Espana.exe` de la [página de versiones](https://github.com/SirJavs/Art-of-Rally/releases) y ábrelo. Encuentra el juego en tus bibliotecas de Steam, instala BepInEx si falta y pone los tramos.
+
+Para actualizar, abre el mismo archivo: compara tu versión con la última publicada y, si hay una nueva, el botón pasa a ser «Actualizar». Comprueba cada descarga antes de tocar nada y, si algo falla, deja la versión que tenías. También desinstala, sin tocar BepInEx ni los demás mods.
+
+No está firmado, así que Windows puede avisar la primera vez: «Más información» y «Ejecutar de todas formas».
 
 ### Cómo jugarlos
 

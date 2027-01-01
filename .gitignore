@@ -9,4 +9,5 @@ lib/
 
 # Archivos intermedios de las herramientas
 trabajo*/
+instalador/publicar/
 __pycache__/
