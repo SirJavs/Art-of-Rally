@@ -7,7 +7,7 @@ Colección de mods para [art of rally](https://artofrally.com/), hechos como plu
 | Mod | Versión | Estado | Qué hace |
 | --- | --- | --- | --- |
 | [Mustang Mach 1](#mustang-mach-1) | 0.2.0 | En pruebas | Añade un Ford Mustang Mach 1 de 1969 al Grupo 2 |
-| [Andalucía](#andalucía) | 0.3.0 | En pruebas | Añade dos tramos ambientados en Andalucía: uno de tierra y la subida real a Hazas Llanas |
+| [Andalucía](#andalucía) | 0.4.0 | En pruebas | Añade tres tramos españoles: uno de tierra, la subida a Hazas Llanas y la de los Lagos de Covadonga |
 
 ## Requisitos
 
@@ -67,12 +67,13 @@ Modelo 3D: [Ford Mustang Mach 1 (free model)](https://sketchfab.com/3d-models/fo
 
 ## Andalucía
 
-Añade un país nuevo, `españa`, con dos tramos. Van de un punto a otro y se corren en los dos sentidos. No sustituyen a ninguno.
+Añade un país nuevo, `españa`, con tres tramos. Van de un punto a otro y se corren en los dos sentidos. No sustituyen a ninguno.
 
 | Tramo | Firme | Longitud | Carácter |
 | --- | --- | --- | --- |
 | `andalucía` | Tierra | 5,5 km | Inventado: olivares, pueblo blanco y cortijos |
 | `hazas llanas` | Asfalto | 8,0 km | Carretera real de Güéjar Sierra hacia Sierra Nevada, con 709 m de desnivel |
+| `lagos de covadonga` | Asfalto | 12,4 km | Carretera real CO-4, de Covadonga al lago Ercina, con el relieve oficial |
 
 Como en los demás tramos, si te alejas de la carretera el juego te devuelve a ella con penalización.
 
@@ -101,6 +102,21 @@ Qué es real y qué no:
 
 Trazado: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), con licencia [ODbL](https://opendatacommons.org/licenses/odbl/). El recorrido de partida está en `herramientas/hazas-llanas.gpx`. Si redistribuyes el tramo, conserva esta mención.
 
+### lagos de covadonga
+
+La CO-4, de la glorieta de Covadonga (226 m) al lago Ercina (1.123 m). Empieza entre bosque, sale a la ladera de la Huesera (kilómetro 5, al 13 % de media), sigue entre caliza y pastos con vacas, y bordea el lago Enol antes de la meta. La rampa máxima es del 16 %.
+
+Qué es real y qué no:
+
+- **Real**: el trazado, a 0,2 m de media del mapa; las alturas de la carretera; el relieve, con datos cada 5 m; el contorno y el nivel de los lagos; la planta y el sitio de 106 edificios; y dónde hay bosque, pasto, brezal y roca, según el mapa y la foto aérea.
+- **Retocado**: la calzada mide 8 m, algo más que la real. Una curva, en el kilómetro 2,8, está abierta 1,6 m. Cuatro edificios pegados a la carretera están apartados entre 1 y 4 m.
+- **Aproximado**: cada árbol y cada roca, la altura y los colores de los edificios, la basílica (de diseño simplificado) y los muros y quitamiedos, puestos donde el terreno cae. No están los ríos ni los arroyos.
+
+Fuentes, que hay que citar si redistribuyes el tramo:
+
+- Relieve (MDT05) y foto aérea (PNOA): Instituto Geográfico Nacional, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/deed.es) scne.es. Datos modificados.
+- Carretera, lagos, edificios y usos del suelo: © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright), [ODbL](https://opendatacommons.org/licenses/odbl/).
+
 ### Cómo jugarlos
 
 En contrarreloj o en rally personalizado, elige el país `españa`, el último de la lista. Climas: mañana, tarde, atardecer, lluvia, noche y niebla.
@@ -111,10 +127,11 @@ En contrarreloj o en rally personalizado, elige el país `españa`, el último d
 
 ### Cómo funciona
 
-El juego conserva un cargador de tramos propios que ya no usa. El mod le da la ficha de cada tramo y el juego lo monta por su cuenta. Los archivos están en `datos/tramo` (andalucía) y `datos/hazas-llanas`, y se regeneran con lo que hay en `herramientas`.
+El juego conserva un cargador de tramos propios que ya no usa. El mod le da la ficha de cada tramo y el juego lo monta por su cuenta. Los archivos están en `datos/tramo` (andalucía), `datos/hazas-llanas` y `datos/lagos`, y se regeneran con lo que hay en `herramientas`.
 
 ### Historial
 
+- **0.4.0**: tramo nuevo, `lagos de covadonga`.
 - **0.3.0**: tramo nuevo, `hazas llanas`. El mod admite varios tramos y los distingue al reanudar un rally guardado.
 - **0.2.0**: decorado y suelo con textura. El juego vuelve a recolocar el coche al salirse, el menú ya no falla sin el DLC de Australia y funciona la presentación de la salida.
 - **0.1.0**: primera versión, sin decorado.

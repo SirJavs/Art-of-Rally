@@ -16,7 +16,7 @@ static class P {
   static object Back(string f){ using var s=File.OpenRead(f); return new BinaryFormatter{Binder=new B()}.Deserialize(s); }
   static SH.MaterialObjectSerializable Pintura(string png,bool recorta){ var m=New<SH.MaterialObjectSerializable>(); m._textureName=png; m._useCustomTexture=true; m.texScale=U(1,1); m.wrapMode=m.wrapModeU=m.wrapModeV=1; m._culling=2; m.cutoutValue=.5f; m._cutoutDissolve=recorta; var c=New<SH.LColor>(); c.r=c.g=c.b=c.a=1; m._color=c; return m; }
   static SH.LVector2 U(float x,float y){ SH.LVector2 v=default; v.x=x; v.y=y; return v; }
-  class Pieza{ public SH.CustomStageMesh malla; public SH.GameLODInfo lejos; public SH.MaterialObjectSerializable pintura; public float[] choque; public float radio, alto; }
+  class Pieza{ public SH.CustomStageMesh malla; public SH.GameLODInfo lejos; public SH.MaterialObjectSerializable pintura; public float[] choque; public float[][] cajas; public float radio, alto; }
 
   static void Main(string[] a){
     var src=a[0]; var dst=a[1]; Directory.CreateDirectory(dst); var j=JsonDocument.Parse(File.ReadAllText(src+"/stage.json")).RootElement; float[] A(JsonElement e)=>e.EnumerateArray().Select(x=>x.GetSingle()).ToArray();
@@ -39,13 +39,15 @@ static class P {
     // Decorado: cada pieza comparte malla, pintura y distancia, porque el juego agrupa por ellas al dibujar.
     using var bd=new BinaryReader(File.OpenRead(src+"/decorado.bin")); int np=bd.ReadInt32(),no=bd.ReadInt32(); var info=JsonDocument.Parse(File.ReadAllText(src+"/decorado.json")).RootElement.GetProperty("piezas"); var fija=Pintura("paleta",false); var recorta=Pintura("paleta",true);
     var piezas=new Pieza[np]; for(int i=0;i<np;i++){ var m=Mesh(bd,nb+1+i); mallas.Add(m); var l=New<SH.GameLODInfo>(); l.minRenderDist=0; l.maxRenderDist=info[i].GetProperty("lejos").GetSingle(); l.blendRenderDist=3; var ch=info[i].GetProperty("choque");
-      piezas[i]=new Pieza{malla=Ref(nb+1+i),lejos=l,pintura=info[i].GetProperty("recorta").GetBoolean()?recorta:fija,choque=ch.ValueKind==JsonValueKind.Null?null:A(ch),radio=m.vertices.Max(v=>MathF.Sqrt(v.x*v.x+v.z*v.z)),alto=m.vertices.Max(v=>MathF.Abs(v.y))}; }
+      piezas[i]=new Pieza{malla=Ref(nb+1+i),lejos=l,pintura=info[i].GetProperty("recorta").GetBoolean()?recorta:fija,choque=ch.ValueKind==JsonValueKind.Null?null:A(ch),cajas=info[i].TryGetProperty("cajas",out var cj)?cj.EnumerateArray().Select(A).ToArray():new float[0][],radio=m.vertices.Max(v=>MathF.Sqrt(v.x*v.x+v.z*v.z)),alto=m.vertices.Max(v=>MathF.Abs(v.y))}; }
     var uno=V(1,1,1); d._vegetationObjects=new SH.GameFullObjectSerializable[no]; int choques=0;
     for(int i=0;i<no;i++){ var f=new float[7]; for(int k=0;k<7;k++) f[k]=bd.ReadSingle(); var p=piezas[(int)f[0]]; float g=f[4]/2,e=f[5]; var t=T(new[]{f[1],f[2],f[3],0,MathF.Sin(g),0,MathF.Cos(g)}); t.scale=V(e,e,e);
       var o=New<SH.GameFullObjectSerializable>(); var gm=New<SH.GameMeshSerializable>(); gm._mesh=p.malla; gm._meshTransform=t; gm._materialData=p.pintura; o.mesh=gm; o.lodInfo=p.lejos; o.boundCenter=V(f[1],f[2],f[3]); o.boundSize=V(2*p.radio*e,2*p.alto*e,2*p.radio*e);
       if(f[6]>0&&p.choque!=null){ var c=New<SH.GameColliderSerializable>(); c.transform=t; c.meshID=-1; c.type=(int)p.choque[0]; c.scale=uno; c.direction=1; choques++;
         if(c.type==1){ c.scale=V(p.choque[1],p.choque[2],p.choque[3]); c.offset=V(p.choque.Length>4?p.choque[4]:0,p.choque[2]/2-4,0); } else if(c.type==2){ c.radius=p.choque[1]; c.offset=V(0,p.choque[2],0); } else { c.radius=p.choque[1]; c.height=p.choque[2]; c.offset=V(0,p.choque[2]/2,0); }
         o.colliders=new[]{c}; }
+      // Cajas sueltas en coordenadas del mapa (x, alto, z, giro, ancho, alto, fondo): los edificios de un mismo grupo.
+      if(f[6]>0&&p.cajas.Length>0){ o.colliders=p.cajas.Select(q=>{ var c=New<SH.GameColliderSerializable>(); c.transform=T(new[]{q[0],q[1],q[2],0,MathF.Sin(q[3]/2),0,MathF.Cos(q[3]/2)}); c.meshID=-1; c.type=1; c.direction=1; c.scale=V(q[4],q[5],q[6]); c.offset=V(0,0,0); choques++; return c; }).ToArray(); }
       d._vegetationObjects[i]=o; }
     d._uniqueMeshIds=Enumerable.Range(1,mallas.Count).ToArray(); var blob=New<SH.MeshBlobSerializable>(); blob._meshData=mallas.ToArray();
     foreach(var (n,o) in new (string,object)[]{("data.fun",d),("MeshBlob.fun",blob)}){ using var s=File.Create(dst+"/"+n); new BinaryFormatter().Serialize(s,o); }

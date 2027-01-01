@@ -33,6 +33,12 @@ namespace Andalucia
                 Carpeta = "hazas-llanas", Tarjeta = "hazas-llanas.jpg", Nombre = "hazas llanas", Kilometros = 8.0f,
                 Firme = SerializationHelper.CustomStageData.ROAD_SURFACE.TARMAC_DRY,
                 Descripcion = "De Güéjar Sierra a la nieve. Trazado: © OpenStreetMap contributors."
+            },
+            new Datos
+            {
+                Carpeta = "lagos", Tarjeta = "lagos.jpg", Nombre = "lagos de covadonga", Kilometros = 12.4f,
+                Firme = SerializationHelper.CustomStageData.ROAD_SURFACE.TARMAC_DRY,
+                Descripcion = "De Covadonga al lago Ercina. Relieve: CC-BY 4.0 scne.es. Mapa: © OpenStreetMap contributors."
             }
         };
 
