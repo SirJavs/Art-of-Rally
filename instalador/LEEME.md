@@ -1,16 +1,18 @@
 # Instalador de los tramos de España
 
+Hay dos, con el mismo comportamiento: el de Windows (`Motor.cs` y `Ventana.cs`) y el de Linux (`instalador-linux.sh`). Un cambio en cómo se instala hay que hacerlo en los dos.
+
 Busca en las versiones de este repositorio la etiqueta `andalucia-vX.Y.Z` más alta y descarga su zip. No hay que volver a compilarlo ni a repartirlo cuando se actualiza el mod: basta con publicar una versión nueva.
 
 ## Publicar una versión del mod
 
 1. Sube `<Version>` en `mods/Andalucia/Andalucia.csproj` y el número de `Plugin.cs`, y añade una línea al historial del README. De ahí salen las novedades que enseña el instalador.
 2. Compila el mod y ejecuta `python instalador/empaquetar.py`.
-3. Crea en GitHub una versión con la etiqueta `andalucia-vX.Y.Z`, el texto de `publicar/novedades.md` y dos archivos: `publicar/Andalucia-X.Y.Z.zip` e `Instalador-Tramos-de-Espana.exe`.
+3. Crea en GitHub una versión con la etiqueta `andalucia-vX.Y.Z`, el texto de `publicar/novedades.md` y tres archivos: `publicar/Andalucia-X.Y.Z.zip`, `Instalador-Tramos-de-Espana.exe` e `instalador-linux.sh`.
 
 El instalador no tiene en cuenta los borradores ni las versiones marcadas como previas: sirven para probar.
 
-## Compilar el instalador
+## Compilar el instalador de Windows
 
 ```
 dotnet build -c Release

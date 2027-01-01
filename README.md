@@ -121,11 +121,16 @@ Fuentes, que hay que citar si redistribuyes el tramo:
 
 ### Instalador
 
-Descarga `Instalador-Tramos-de-Espana.exe` de la [página de versiones](https://github.com/SirJavs/Art-of-Rally/releases) y ábrelo. Encuentra el juego en tus bibliotecas de Steam, instala BepInEx si falta y pone los tramos.
+Descárgalo de la [página de versiones](https://github.com/SirJavs/Art-of-Rally/releases):
 
-Para actualizar, abre el mismo archivo: compara tu versión con la última publicada y, si hay una nueva, el botón pasa a ser «Actualizar». Comprueba cada descarga antes de tocar nada y, si algo falla, deja la versión que tenías. También desinstala, sin tocar BepInEx ni los demás mods.
+- **Windows**: abre `Instalador-Tramos-de-Espana.exe`.
+- **Linux**, con el juego nativo o con Proton: ejecuta `bash instalador-linux.sh`. Necesita Python 3 (en NixOS lo consigue solo). La primera vez te dirá qué opciones de lanzamiento poner en Steam.
 
-No está firmado, así que Windows puede avisar la primera vez: «Más información» y «Ejecutar de todas formas».
+Encuentra el juego en tus bibliotecas de Steam, instala BepInEx si falta y pone los tramos.
+
+Para actualizar, abre el mismo archivo: compara tu versión con la última publicada y, si hay una nueva, ofrece instalarla. Comprueba cada descarga antes de tocar nada y, si algo falla, deja la versión que tenías. También desinstala (en Linux, con `--desinstalar`), sin tocar BepInEx ni los demás mods.
+
+El de Windows no está firmado, así que Windows puede avisar la primera vez: «Más información» y «Ejecutar de todas formas».
 
 ### Cómo jugarlos
 
